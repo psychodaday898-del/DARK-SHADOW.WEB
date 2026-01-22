@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>𝐃𝐀𝐑𝐊 𝐒𝐇𝐀𝐃𝐎𝐖</title>
+  <meta name="description" content="Clone of Payton-style dark mobile portfolio" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ----------------- THEME & VARIABLES ----------------- */
+    :root{
+      --bg: #161617;       /* screenshot-like dark */
+      --bg-2: #161617;
+      --card: #171717;     /* dark card color */
+      --muted: #9aa3a8;
+      --text: #CDCDCD;
+      --accent: rgba(94,194,194,0.07);
+      --glass-border: rgba(255,255,255,0.03);
+      --pill-bg: rgba(255,255,255,0.02);
+      --shadow-strong: 0 12px 30px rgba(0,0,0,0.6);
+    }
+    body.light-theme{
+      --bg:#f7f7f7; --bg-2:#efefef; --card:#ffffff; --muted:#6b7280; --text:#3E3E3E; --pill-bg:rgba(0,0,0,0.04); --glass-border:rgba(0,0,0,0.06); --shadow-strong: 0 12px 30px rgba(0,0,0,0.08);
+    }
+
+    /* ----------------- BASE ----------------- */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, Arial, sans-serif;
+      background: linear-gradient(180deg,var(--bg), var(--bg-2) 200%);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      padding: 18px 12px 36px;
+      display:flex;
+      justify-content:center;
+      transition: background 300ms ease, color 300ms ease;
+    }
+    .wrap{ width:100%; max-width:420px; }
+
+    /* ----------------- TOPBAR ----------------- */
+    .topbar{
+      height:62px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:8px;
+      background: linear-gradient(90deg, rgba(247,247,247,0.06) 0 30%, transparent 30%);
+      border-radius:8px;
+      padding:8px 12px;
+      color:var(--text);
+      font-weight:700;
+      font-family: "Playfair Display", serif;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+    .topbar .title{font-size:18px}
+    .topbar .link{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+
+    /* ----------------- HERO ----------------- */
+    .hero{
+      background: none;
+      text-align:center;
+      padding:22px 8px 8px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all 0.8s ease;
+    }
+    .hero h1{
+      margin:0;
+      font-family: "Playfair Display", serif;
+      font-weight:800;
+      font-size:28px;
+      line-height:1.05;
+      color:var(--text);
+      letter-spacing:0.6px;
+    }
+    .hero p{ margin:12px 0 18px; color:var(--muted); font-size:14px; }
+
+    /* ----------------- OVAL PROFILE ----------------- */
+    .oval-wrap{ display:flex; justify-content:center; margin-bottom:16px; }
+    .oval{
+      width:220px;
+      height:300px;
+      border-radius:140px;
+      background: linear-gradient(#0b0b0b,#111);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      box-shadow: var(--shadow-strong);
+      border:1px solid white;
+    }
+    .oval::before{
+      content:"";
+      position:absolute;
+      inset:-8px;
+      border-radius:160px;
+      border:6px solid rgba(150,150,150,0.06);
+      pointer-events:none;
+    }
+    .oval::after{
+      content:"";
+      position:absolute;
+      inset:18px;
+      border-radius:120px;
+      border:4px solid rgba(120,120,120,0.04);
+      pointer-events:none;
+    }
+    .oval img{
+      width:76%;
+      height:76%;
+      object-fit:cover;
+      border-radius:60%;
+      display:block;
+      background:transparent;
+    }
+
+    /* ----------------- SOCIALS ----------------- */
+    .socials{ display:flex; gap:34px; justify-content:center; margin-top:8px; margin-bottom:18px; }
+    .social{ display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none; color:var(--muted); font-size:12px; }
+    .social .icon{ width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.01);border:1px solid var(--glass-border) }
+
+    /* ----------------- FLOATING PILL (fixed) ----------------- */
+    .float-pill{
+      background: var(--pill-bg);
+      padding:12px 14px;
+      border-radius:40px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border:1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 36px);
+      max-width: 420px;
+      z-index: 1000;
+      margin: 0;
+      align-items:center;
+    }
+    .float-pill img{ width:46px; height:46px; border-radius:50%; object-fit:cover; }
+    .float-pill .brand{ font-family:"Playfair Display", serif; font-weight:700; font-size:16px; letter-spacing:0.8px; color:var(--text); margin-left:6px; }
+    .controls{ margin-left:auto; display:flex; gap:10px; align-items:center; }
+    .iconbtn{ width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; border:1px solid var(--glass-border); background:transparent; color:var(--text); cursor:pointer; }
+    #themeToggle{ background:transparent; border:1px solid var(--glass-border); padding:0; }
+
+    /* ----------------- DIVIDER ----------------- */
+    .divider{ height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.03),transparent); margin:18px 0; border-radius:2px; }
+
+    /* ----------------- SECTIONS ----------------- */
+    section{ background: transparent; padding:14px 6px; margin-bottom:6px; opacity:0; transform: translateY(24px); transition: all 0.7s ease; }
+    section h2{ font-family: "Playfair Display", serif; font-size:22px; margin:8px 0 12px; color:var(--text); text-align:center; }
+    .sub{ color:var(--muted); text-align:center; margin-bottom:10px; }
+
+    /* ----------------- INFO / STATS ----------------- */
+    .info-list{ padding:8px 4px; color:var(--muted); font-size:14px; line-height:1.8; }
+    .stat-big{ font-family: "Playfair Display", serif; font-size:28px; color:var(--text); }
+
+    /* ----------------- ABOUT SNAPSHOT (added) ----------------- */
+    .about-snapshot{ text-align:left; padding:18px 12px; border-radius:10px; background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid rgba(255,255,255,0.02); }
+    .about-row{ margin-bottom:18px; }
+    .about-label{ color:var(--muted); font-size:12px; letter-spacing:0.6px; margin-bottom:8px; font-weight:600; font-family:"Inter",sans-serif; }
+    .about-text{ color:var(--text); font-size:17px; font-weight: 50px; line-height:1.6; font-family: "Playfair Display", serif; }
+    .stat-grid {display:block; gap:18px; justify-content:space-between; margin-top:8px; }
+    .stat-item{ flex:1; text-align:#; padding:10px 8px; }
+    .stat-item .num{ font-family: "Playfair Display", serif; font-size:28px; color:var(--text); }
+    .stat-item .subt{ color:var(--muted); font-size:12px; margin-top:6px; }
+    /* ----------------- SKILLS ----------------- */
+    .skills-grid{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; padding:8px 0 22px; }
+    .skill-card{ width:95px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+    .skill-icon{
+      width:90px; height:110px; border-radius:80px; display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .skill-icon img{ width:40px; height:40px; object-fit:contain; display:block; background:transparent; }
+    .skill-name{ font-size:14px; color:var(--text); font-family: "Playfair Display", serif; }
+    .skill-sub{ color:var(--muted); font-size:12px; }
+
+    /* ----------------- PROJECTS ----------------- */
+    .projects-wrap{ padding:12px 6px; }
+    .carousel{ position:relative; overflow:hidden; padding:12px 8px; }
+    .carousel-track{ display:flex; gap:14px; transition:transform 350ms ease; will-change:transform; }
+    .card{
+      background: var(--card);
+      border:0;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      min-width:88%;
+      max-width:320px;
+    }
+    .card img{ width:100%; height:160px; object-fit:cover; display:block; background:transparent; }
+    .proj-controls{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px; }
+    .arrow{ width:40px; height:40px; border-radius:12px; border:1px solid var(--glass-border); display:flex; align-items:center; justify-content:center; background:transparent; color:var(--muted); cursor:pointer; }
+
+    /* ----------------- CONTACT FORM ----------------- */
+    form{ padding:6px 6px 22px; }
+    .field{ margin:14px 0; }
+    label{ display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
+    input[type="text"], input[type="email"], textarea{
+      width:100%; padding:18px 20px; border-radius:40px; border:4px solid rgba(150,150,150,0.06);
+      background: rgba(0,0,0,0.06); color:var(--text); font-size:15px; outline:none; resize:vertical; min-height:48px;
+    }
+    textarea{ min-height:160px; border-radius:28px; padding:28px; }
+    .send-row{ margin-top:12px; display:flex; align-items:center; gap:12px; }
+    .send-btn{ background:transparent; border:none; color:var(--text); font-weight:700; font-size:18px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+
+    /* ----------------- FOOTER ----------------- */
+    .footer{ margin-top:18px; text-align:center; padding:18px 6px; }
+    .footer .navlinks{ display:flex; gap:22px; justify-content:center; margin-bottom:14px; }
+    .footer a{ color:var(--text); text-decoration:none; font-family: "Playfair Display", serif; letter-spacing:0.8px; }
+    .bottom-space{ height:140px; }
+
+    @media(min-width:480px){
+      .oval{ width:260px; height:340px; }
+      .card img{ height:200px; }
+    }
+
+    /* small accessibility focus */
+    .iconbtn:focus, .arrow:focus, .send-btn:focus { outline: 2px solid rgba(255,255,255,0.06); outline-offset: 2px; border-radius:8px }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- TOP BAR -->
+    <div class="topbar" role="banner">
+      <div style="font-size:20px; margin-right:0px;">➪</div>
+      <div>
+        <div class="title">SHADOW </div>
+        <div class="link"></div>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:10px; align-items:center;">
+        <div style="font-size:18px;">⚠︎</div>
+        <div style="font-size:18px;">⋮</div>
+      </div>
+    </div>
+<br>
+<br>
+<br>
+    <!-- HERO -->
+    <section class="hero" id="home" aria-labelledby="homeTitle">
+      <h1 id="homeTitle">Hi, I'm <span style="font-weight:20px">DARK SHADOW</span> Frontend Developer based in Nepal.</h1>
+      <p class="sub"></p>
+      <br />
+      <div class="oval-wrap">
+        <div class="oval">
+          <!-- replace image.png with your profile photo (portrait) -->
+          <img src="logo.png" alt="profile">
+        </div>
+      </div>
+<br />
+      <div class="socials" aria-label="social links">
+        <a class="social" data-href="@zalimfx/" href="#" onclick="openExternal(event)">
+          
+         <div class="icon"><img src="telelogo.png" alt="telegram" style="width:20px;height:20px border-radius:500px; "></div>
+          <div style="font-size:12px;color:var(--muted) ">Telegram</div>
+        </a>
+
+
+        <a class="social" data-href="https://www.facebook.com/profile.php?id=61579239827155" href="#" onclick="openExternal(event)">
+          <div class="icon"><img src="fblogo.png" alt="youtube" style="width:20px;height:20px; border-radius: 7px;"></div>
+          <div style="font-size:12px;color:var(--muted)">Facebook</div>
+        </a>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ABOUT / CONTACT SNIPPET (screenshot-like block) -->
+    <section id="about-snapshot" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle"></h2>
+      <div class="about-snapshot">
+        <div class="about-row">
+          <div class="about-label">BIOGRAPHY</div>
+          <div class="about-text">I'm DARK SHADOW⚠︎ — a frontend developer blending creativity with code to build engaging, immersive web experiences.</div>
+        </div>
+
+        <div class="about-row">
+          <div class="about-label">CONTACT</div>
+          <div class="about-text">Nepal<br>darkshadowfx080@gmail.com</div>
+        </div>
+
+        <div class="stat-grid" role="list" aria-label="summary stats">
+          <div class="stat-item" role="listitem">
+            <div class="num">2022</div>
+            <div class="subt">Graduated</div>
+          </div>
+          <br />
+          <div class="stat-item" role="listitem">
+            <div class="num">10K+</div>
+            <div class="subt">Completed Projects</div>
+          </div> 
+          <div class="stat-item" role="listitem">
+            <div class="num">1K+</div>
+            <div class="subt">Companies Worked For</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+<hr />
+<br />
+    <!-- SKILLS -->
+    <section id="skills" aria-labelledby="skillsTitle">
+      <h2 id="skillsTitle">Skills</h2>
+      <div class="sub">Experience</div>
+      <br />
+      <div style="text-align:center;margin:18px 0;color:var(--text);font-family:'Playfair Display', serif;font-size:18px;">{ } Software Developer</div>
+      <br />
+      <div class="skills-grid" aria-live="polite">
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" alt="C"></div>
+          <div class="skill-name">C</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++"></div>
+          <div class="skill-name">C++</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java"></div>
+          <div class="skill-name">Java</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML"></div>
+          <div class="skill-name">HTML</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS"></div>
+          <div class="skill-name">CSS</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python"></div>
+          <div class="skill-name">Python</div>
+          <div class="skill-sub">Advanced</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Kali Linux"></div>
+          <div class="skill-name">Kali Linux</div>
+          <div class="skill-sub">Intermediate</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://img.icons8.com/fluency/48/metasploit.png" alt="Metasploit"></div>
+          <div class="skill-name">Metasploit</div>
+          <div class="skill-sub">Intermediate</div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-icon"><img src="https://img.icons8.com/external-flatart-icons-outline-flatarticons/64/external-network-port-scan-hacking-flatart-icons-outline-flatarticons.png" alt="Nmap"></div>
+          <div class="skill-name">Nmap</div>
+          <div class="skill-sub">Intermediate</div>
+        </div>
+      </div>
+    </section>
+    
+    <br />
+    <hr />
+
+    <div class="divider"></div>
+
+    <!-- PROJECTS (simple carousel) -->
+    <br />
+    <br />
+    <section id="projects" aria-labelledby="projectsTitle">
+      <h2 id="projectsTitle">Projects</h2>
+      <div class="sub">My personal projects</div>
+<br />
+      <div class="projects-wrap">
+        <div class="carousel" id="carousel" aria-roledescription="carousel">
+          <div class="carousel-track" id="track">
+            <div class="card"><img src=".png" alt="project 1"></div>
+            <div class="card"><img src=".png" alt="project 2"></div>
+            <div class="card"><img src=".png" alt="project 3"></div>
+          </div>
+        </div>
+
+        <div class="proj-controls" aria-hidden="false">
+          <button class="arrow" id="prev" aria-label="Previous">◀</button>
+          <button class="arrow" id="next" aria-label="Next">▶</button>
+        </div>
+      </div>
+    </section>
+    <br />
+    <hr />
+
+    <div class="divider"></div>
+
+    <!-- CONTACT FORM (detailed) -->
+    <section id="contact-form" aria-labelledby="contactFormTitle">
+      <h2 id="contactFormTitle">Contact Me</h2>
+      <p class="sub"></p>
+      
+      
+            <div style="text-align:center;margin:18px 0;">
+        <button class="iconbtn" style="font-size: 8px;">✍︎Tᴇxᴛ Mᴇ</button>
+      </div>
+
+      <div class="info-list">
+        <div style="margin-top:12px">
+          <div style="color:var(--muted);font-size:12px">Email</div>
+          <div style="margin-top:8px;color:var(--text);font-size:16px">darkshadowfx080@gmail.com</div>
+        </div>
+
+        <div style="margin-top:18px">
+          <div style="color:var(--muted);font-size:12px">Telegram</div>
+          <div style="margin-top:8px;color:var(--text);font-size:16px">Join →</div>
+        </div>
+
+        <div style="margin-top:18px">
+          <div style="color:var(--muted);font-size:12px">YOUTUBE</div>
+          <div style="margin-top:8px;color:var(--text);font-size:16px">Join →</div>
+        </div>
+      </div>
+ </section>
+
+
+      <form id="contactForm" action="https://formsubmit.co/darkshadowfx080@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="Message from Portfolio">
+        <input type="hidden" name="_captcha" value="false">
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" placeholder="Your name" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="Your email" required>
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" placeholder="Ask me something?" required></textarea>
+        </div>
+
+        <div class="send-row">
+          <button type="submit" class="send-btn">SEND ↗</button>
+          <div style="margin-left:8px;color:var(--muted);font-size:13px"></div>
+        </div>
+      </form>
+    </section>
+
+<hr />
+<br>
+<br>
+
+
+<div class="fff">
+  𝐃𝐀𝐑𝐊  𝐒𝐇𝐀𝐃𝐎𝐖⚠︎
+</div>
+
+<style>
+  
+  .fff{
+    font-size: 18px;
+    text-align: center;
+    font-weight: -200px;
+  }
+  
+  .icon{
+    border-radius: 20px;
+  }
+  
+</style>
+
+
+    <div class="divider"></div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="navlinks"><a href="#home">HOME</a> <a href="#skills">SKILLS</a> <a href="#projects">PROJECTS</a></div>
+<br />
+      <div style="display:flex;gap:20px;justify-content:center;margin-bottom:12px">
+        <a href="#" data-href="https://t.me/" onclick="openExternal(event)" style="color:var(--muted);text-decoration:none">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:44px;height:44px;border-radius:10px;border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;background:transparent;margin-bottom:6px"><img src="telelogo.png" alt="tg" style="width:20px;height:20px "></div>
+            <div style="font-size:12px;color:var(--muted)">Telegram</div>
+          </div>
+        </a>
+
+        <a href="#" data-href="https://www.youtube.com/@blazeff7fx" onclick="openExternal(event)" style="color:var(--muted);text-decoration:none">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:44px;height:44px;border-radius:10px;border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;background:transparent;margin-bottom:6px"><img src="ytlogo.png" alt="yt" style="width:20px;height:20px"></div>
+            <div style="font-size:12px;color:var(--muted)">YouTube</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- FIXED FLOAT PILL -->
+  <div class="float-pill" role="region" aria-label="Brand actions">
+    <img src="image.png" alt="logo">
+    <div class="brand">𝐒𝐇𝐀𝐃𝐎𝐖⚠︎</div>
+    <div class="controls" role="group" aria-label="controls">
+      <button id="themeToggle" class="iconbtn" title="Toggle theme" aria-pressed="false" aria-label="Toggle theme"><span id="themeIcon">☾</span></button>
+      <button id="menuBtn" class="iconbtn" title="Menu" aria-label="Open menu">≡</button>
+    </div>
+  </div>
+
+  <script>
+    /* ===================== helper openExternal ===================== */
+    function openExternal(e){
+      e.preventDefault();
+      const a = e.currentTarget;
+      const href = a.getAttribute('data-href') || a.href;
+      if(!href || href === '#') return;
+      window.open(href, '_blank', 'noopener');
+    }
+
+    /* ===================== reveal-on-scroll ===================== */
+    function revealOnScroll(){
+      const sections = document.querySelectorAll('section, .hero');
+      const win = window.innerHeight * 0.92;
+      sections.forEach(s=>{
+        const r = s.getBoundingClientRect();
+        if(r.top < win){
+          s.style.opacity = 1;
+          s.style.transform = 'none';
+        }
+      });
+    }
+    window.addEventListener('load', revealOnScroll);
+    window.addEventListener('scroll', revealOnScroll);
+
+    /* ===================== smooth anchor handling ===================== */
+    document.addEventListener('click', function(e){
+      const link = e.target.closest('a[href^="#"]');
+      if(link){
+        e.preventDefault();
+        const id = link.getAttribute('href');
+        document.querySelector(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    });
+
+    /* ===================== simple carousel ===================== */
+    (function(){
+      const track = document.getElementById('track');
+      if(!track) return;
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      let index = 0;
+      const gap = 14;
+      function update(){
+        const card = track.children[0];
+        if(!card) return;
+        const w = card.offsetWidth + gap;
+        track.style.transform = `translateX(-${index * w}px)`;
+      }
+      next?.addEventListener('click', ()=>{ index = Math.min(track.children.length - 1, index + 1); update(); });
+      prev?.addEventListener('click', ()=>{ index = Math.max(0, index - 1); update(); });
+
+      // touch swipe
+      let startX=0, endX=0;
+      track.addEventListener('touchstart', (e)=> startX = e.touches[0].clientX);
+      track.addEventListener('touchmove', (e)=> endX = e.touches[0].clientX);
+      track.addEventListener('touchend', ()=>{
+        const diff = startX - endX;
+        if(Math.abs(diff) > 30){
+          if(diff > 0) index = Math.min(track.children.length - 1, index + 1);
+          else index = Math.max(0, index - 1);
+          update();
+        }
+        startX = endX = 0;
+      });
+
+      window.addEventListener('resize', update);
+      setTimeout(update, 150);
+    })();
+
+    /* ===================== form UX feedback ===================== */
+/* ===================== form UX feedback + success message ===================== */
+(function() {
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); // page reload mat hone de
+    const btn = form.querySelector('.send-btn');
+    const status = document.createElement('div');
+    status.style.marginTop = '12px';
+    status.style.color = 'var(--muted)';
+    form.appendChild(status);
+    
+    btn.textContent = 'Sending...';
+    
+    try {
+      const data = new FormData(form);
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data
+      });
+      
+      if (res.ok) {
+        status.style.color = '#darkred';
+        status.textContent = '➪Sᴇɴᴅ';
+        form.reset();
+      } else {
+        status.style.color = '#ff6666';
+        status.textContent = '❌ Failed to send message. Try again later.';
+      }
+    } catch (err) {
+      status.style.color = '#ff6666';
+      status.textContent = '⚠️ Error sending message.';
+    }
+    
+    btn.textContent = 'SEND ↗';
+  });
+})();
+    /* ===================== theme toggle (persist) ===================== */
+    (function(){
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const key = 'payton_clone_theme';
+      function apply(isLight){
+        if(isLight){ document.body.classList.add('light-theme'); btn.setAttribute('aria-pressed','true'); icon.textContent='☀'; }
+        else{ document.body.classList.remove('light-theme'); btn.setAttribute('aria-pressed','false'); icon.textContent='☾'; }
+      }
+      const saved = localStorage.getItem(key);
+      if(saved !== null) apply(saved === 'light');
+      else apply(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+
+      btn?.addEventListener('click', ()=>{
+        const now = document.body.classList.contains('light-theme');
+        apply(!now);
+        localStorage.setItem(key, !now ? 'light' : 'dark');
+      });
+    })();
+
+    /* ===================== menu placeholder ===================== */
+    document.getElementById('menuBtn')?.addEventListener('click', ()=> {
+      alert('Menu pressed — add your menu/drawer here.');
+    });
+  </script>
+</body>
+</html>
